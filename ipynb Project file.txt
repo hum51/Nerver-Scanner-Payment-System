@@ -1,0 +1,201 @@
+{
+ "cells": [
+  {
+   "cell_type": "markdown",
+   "id": "13f4a48b-99cc-4b71-a033-6e4f0814c980",
+   "metadata": {},
+   "source": [
+    "# Python Project: Nerve Scanner Payment System"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": 9,
+   "id": "0c6adfd2-6e0d-481c-aa45-5efe64493237",
+   "metadata": {},
+   "outputs": [
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Step 1: Scanning nerves... Please wait.\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Enter nerve scan pattern (e.g., unique_scan_pattern_12345):  unique_scan_pattern_12345\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Scan complete. Nerve pattern detected: unique_scan_pattern_12345\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Enter your user ID (e.g., user123):  user123\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Step 2: User authenticated: user123\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Enter the amount to be paid (Max: $200.0):  201\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Amount should be between 0 and 200.0. Please try again.\n"
+     ]
+    },
+    {
+     "name": "stdin",
+     "output_type": "stream",
+     "text": [
+      "Enter the amount to be paid (Max: $200.0):  200\n"
+     ]
+    },
+    {
+     "name": "stdout",
+     "output_type": "stream",
+     "text": [
+      "Step 3: User entered amount: $200.00\n",
+      "Step 4: Processing payment for user123... Amount: $200.0\n",
+      "Step 5: Payment of $200.0 from user123 successful!\n"
+     ]
+    }
+   ],
+   "source": [
+    "import random\n",
+    "\n",
+    "class NerveScanner:\n",
+    "    def __init__(self, device_id):  \n",
+    "        self.device_id = device_id\n",
+    "\n",
+    "    def scan(self):\n",
+    "        print(\"Step 1: Scanning nerves... Please wait.\")\n",
+    "        scan_result = input(\"Enter nerve scan pattern (e.g., unique_scan_pattern_12345): \")\n",
+    "        print(f\"Scan complete. Nerve pattern detected: {scan_result}\")\n",
+    "        return scan_result\n",
+    "\n",
+    "\n",
+    "class PaymentProcessor:\n",
+    "    def __init__(self, gateway_key):  \n",
+    "        self.gateway_key = gateway_key\n",
+    "\n",
+    "    def process_payment(self, amount, user_id):\n",
+    "        print(f\"Step 4: Processing payment for {user_id}... Amount: ${amount}\")\n",
+    "        payment_status = random.choice([\"success\", \"failure\"])  \n",
+    "        return payment_status\n",
+    "\n",
+    "\n",
+    "class UserAuthentication:\n",
+    "    def __init__(self):  \n",
+    "        self.users_db = {\n",
+    "            \"user123\": {\"nerve_pattern\": \"unique_scan_pattern_12345\", \"balance\": 200.0},\n",
+    "            \"user456\": {\"nerve_pattern\": \"unique_scan_pattern_67890\", \"balance\": 500.0}\n",
+    "        }\n",
+    "\n",
+    "    def authenticate_user(self, scan_result, user_id):\n",
+    "        if user_id in self.users_db:\n",
+    "            if self.users_db[user_id][\"nerve_pattern\"] == scan_result:\n",
+    "                print(f\"Step 2: User authenticated: {user_id}\")\n",
+    "                return user_id, self.users_db[user_id][\"balance\"]\n",
+    "            else:\n",
+    "                print(f\"Authentication failed. Step 2: Nerve pattern does not match for {user_id}.\")\n",
+    "        else:\n",
+    "            print(f\"Authentication failed. Step 2: User ID '{user_id}' not found.\")\n",
+    "        return None, 0.0\n",
+    "\n",
+    "\n",
+    "class AmountGenerator:\n",
+    "    def __init__(self):  \n",
+    "        pass\n",
+    "\n",
+    "    def generate_amount(self, user_balance):\n",
+    "        while True:\n",
+    "            try:\n",
+    "                amount = float(input(f\"Enter the amount to be paid (Max: ${user_balance}): \"))\n",
+    "                if amount <= user_balance and amount > 0:\n",
+    "                    print(f\"Step 3: User entered amount: ${amount:.2f}\")\n",
+    "                    return round(amount, 2)\n",
+    "                else:\n",
+    "                    print(f\"Amount should be between 0 and {user_balance}. Please try again.\")\n",
+    "            except ValueError:\n",
+    "                print(\"Invalid input. Please enter a valid number.\")\n",
+    "\n",
+    "\n",
+    "def main():\n",
+    "    scanner = NerveScanner(device_id=\"scanner_001\")\n",
+    "    payment_processor = PaymentProcessor(gateway_key=\"your_payment_gateway_key\")\n",
+    "    auth_system = UserAuthentication()\n",
+    "    amount_generator = AmountGenerator()\n",
+    "\n",
+    "    scan_result = scanner.scan()\n",
+    "\n",
+    "    user_id = input(\"Enter your user ID (e.g., user123): \")\n",
+    "    user_id, balance = auth_system.authenticate_user(scan_result, user_id)\n",
+    "\n",
+    "    if user_id:\n",
+    "        amount = amount_generator.generate_amount(balance)\n",
+    "\n",
+    "        payment_status = payment_processor.process_payment(amount=amount, user_id=user_id)\n",
+    "        if payment_status == \"success\":\n",
+    "            print(f\"Step 5: Payment of ${amount} from {user_id} successful!\")\n",
+    "        else:\n",
+    "            print(\"Step 5: Payment failed.\")\n",
+    "    else:\n",
+    "        print(\"Unable to authenticate user. Process terminated.\")\n",
+    "\n",
+    "\n",
+    "if __name__ == \"__main__\":  \n",
+    "    main()"
+   ]
+  },
+  {
+   "cell_type": "code",
+   "execution_count": null,
+   "id": "4faf4685-ccd1-44de-9f77-9f32b3df2625",
+   "metadata": {},
+   "outputs": [],
+   "source": []
+  }
+ ],
+ "metadata": {
+  "kernelspec": {
+   "display_name": "Python 3 (ipykernel)",
+   "language": "python",
+   "name": "python3"
+  },
+  "language_info": {
+   "codemirror_mode": {
+    "name": "ipython",
+    "version": 3
+   },
+   "file_extension": ".py",
+   "mimetype": "text/x-python",
+   "name": "python",
+   "nbconvert_exporter": "python",
+   "pygments_lexer": "ipython3",
+   "version": "3.12.7"
+  }
+ },
+ "nbformat": 4,
+ "nbformat_minor": 5
+}
+
